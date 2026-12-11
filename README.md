@@ -1,31 +1,35 @@
 # Datawhale 鲸宝 · Whale Baby
 
-Agent Skills for AI learning and community engagement.
-
 鲸宝将 Datawhale 的开源学习资源、社区活动与贡献机会封装为 AI 客户端可调用的 Skills，提供有出处、有下一步的学习与社区参与指引。
 
-采用 [Agent Skills](https://agentskills.io/specification) 标准，第一期面向 DSH 与 WorkBuddy。
+采用 [Agent Skills](https://agentskills.io/specification) 标准，第一期面向想学习与想为社区做贡献的用户（不含助教、负责人等后台管理场景），支持 DSH 与 WorkBuddy，并兼容支持 `.agents/skills/` 标准的开源 AI 客户端。
 
 ## 核心能力
 
-| 编号 | Skill                                              | 核心能力                               |
-| ---- | -------------------------------------------------- | -------------------------------------- |
-| L01  | [学习导航](.agents/skills/learning-navigation/)    | 学习方向、课程推荐、学习路线与行动建议 |
-| L02  | [社区活动](.agents/skills/community-activities/)   | 社区介绍、活动推荐与参与指引           |
-| L03  | [社区贡献](.agents/skills/community-contribution/) | 贡献机会、能力匹配与贡献指引           |
+采用「1 个总控入口 + N 个独立子 Skill」平铺套件架构，统一使用 `whale-baby` 家族命名，支持整包安装、按需启停与横向扩展：
+
+| 编号 | Skill                                                                           | 核心能力                               |
+| ---- | ------------------------------------------------------------------------------- | -------------------------------------- |
+| 总控 | [鲸宝总入口 (`whale-baby`)](.agents/skills/whale-baby/)                         | 社区总览、意图澄清、跨意图分发与兜底   |
+| L01  | [学习导航 (`whale-baby-learning`)](.agents/skills/whale-baby-learning/)         | 学习方向、课程推荐、学习路线与行动建议 |
+| L02  | [社区活动 (`whale-baby-activities`)](.agents/skills/whale-baby-activities/)     | 社区介绍、活动推荐与参与指引           |
+| L03  | [社区贡献 (`whale-baby-contribution`)](.agents/skills/whale-baby-contribution/) | 贡献机会、能力匹配与贡献指引           |
 
 ## 仓库结构
 
 ```text
 whale-baby/
 ├── .agents/skills/
-│   ├── learning-navigation/
+│   ├── whale-baby/
 │   │   ├── SKILL.md
 │   │   └── references/
-│   ├── community-activities/
+│   ├── whale-baby-learning/
 │   │   ├── SKILL.md
 │   │   └── references/
-│   └── community-contribution/
+│   ├── whale-baby-activities/
+│   │   ├── SKILL.md
+│   │   └── references/
+│   └── whale-baby-contribution/
 │       ├── SKILL.md
 │       └── references/
 ├── templates/
@@ -33,10 +37,12 @@ whale-baby/
 │   ├── knowledge-card.md
 │   └── evaluation-record.md
 ├── docs/
+│   ├── evaluations/
+│   └── images/
 └── README.md
 ```
 
-`.agents/skills/` 为 Skill 源码目录，各 Skill 独立组织；`templates/` 提供开发参考，不参与安装与打包；`docs/` 存放项目文档与评测资料。
+`.agents/skills/` 为 Skill 源码目录，各 Skill 物理平铺、独立组织；`templates/` 提供开发模板，不参与安装与打包；`docs/` 存放项目文档与评测资料。
 
 ## 开发指南
 
@@ -48,7 +54,7 @@ whale-baby/
 
 ### 知识与指令
 
-`SKILL.md` 定义 Skill 如何工作，`references/` 提供业务知识。一个知识文件可包含多张相关知识卡，按实际业务组织。
+`SKILL.md` 定义 Skill 如何工作（建议 ≤ 500 行），`references/` 提供业务知识（文件使用小写英文短横线命名，有正式文件后可删除 `.gitkeep`）。一个知识文件可包含多张相关知识卡，按实际业务组织。
 
 知识引用示例（假设存在 `references/topic.md`）：
 
@@ -58,13 +64,13 @@ whale-baby/
 - [主题知识](references/topic.md)：处理相关问题时读取。
 ```
 
-现有 Skill 可直接在对应目录开发，新增 Skill 参考通用模板。业务流程与知识组织按需扩展，通用输出与能力边界见模板。
+现有 Skill 可直接在对应目录开发；新增子 Skill 须按 `whale-baby-<领域>` 平铺建目录、参考 [SKILL.md](templates/SKILL.md) 编写，并同步更新总控 [whale-baby/SKILL.md](.agents/skills/whale-baby/SKILL.md) 路由表与本 `README.md`。
 
 ## 测试与验收
 
 黄金问题集来源于真实用户提问：L01（8 条）、L02（6 条）、L03（6 条），共 20 条。
 
-在 DSH 与 WorkBuddy 中分别运行同一套问题集，记录触发、事实、出处、下一步及拒答情况，修复问题后重测，发布前完成双端全量回归。
+在 DSH 与 WorkBuddy 中分别启用整套 Skill 运行同一套问题集，记录触发、事实、规则、出处、下一步及拒答情况；由业务负责人审核事实与规则、Skill 维护人审核触发与引用、项目协调确认双端结果与发布结论。修复问题后重测，发布前完成双端全量回归。
 
 | 指标              | 目标  |
 | ----------------- | ----- |
@@ -75,7 +81,7 @@ whale-baby/
 | 跨 Skill 误触发率 | ≤ 5%  |
 | 平均追问轮数      | ≤ 2   |
 
-评测口径与记录格式见 [评测模板](templates/evaluation-record.md)。未完成的 Skill 为开发脚手架，安装与发布以实际验证结果为准。
+评测口径与记录格式见 [评测模板](templates/evaluation-record.md)，黄金问题集与评测记录建议归档在 `docs/evaluations/`。未完成的 Skill 为开发脚手架，安装与发布以实际验证结果为准。
 
 ## 开发进度
 
