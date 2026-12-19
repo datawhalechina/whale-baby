@@ -1,0 +1,28 @@
+{
+  "schema": "l02-evaluation-v1",
+  "evaluationDate": "",
+  "evaluator": "",
+  "platforms": {
+    "DSH": {
+      "clientVersion": "",
+      "records": []
+    },
+    "WorkBuddy": {
+      "clientVersion": "",
+      "records": []
+    }
+  },
+  "recordShape": {
+    "id": "L02-01",
+    "status": "待测",
+    "actualTrigger": "待确认",
+    "actualAnswer": "",
+    "facts": {"correct": 0, "required": 0},
+    "rules": "待测",
+    "citation": "待测",
+    "nextStep": "待测",
+    "refusal": "不适用",
+    "followUpRounds": null,
+    "notes": ""
+  }
+}

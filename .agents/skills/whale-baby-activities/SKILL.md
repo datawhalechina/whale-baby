@@ -2,7 +2,8 @@
 name: whale-baby-activities
 description: "回答 Datawhale 社区活动相关问题，包括活动类型、近期可报名场次、组队学习匹配、我想学投票、报名与入群指引。仅问社区概况、学习路线或课程推荐、申请助教等贡献机会时不触发。"
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
+  code: "L02"
 ---
 
 # 社区活动
@@ -43,6 +44,7 @@ metadata:
 
 - [活动类型与查询入口](references/activity-types.md)用于社区活动概览、查找方向和区分意向与报名。
 - [组队学习参与指南](references/participation-guide.md)用于选场次、填写报名表和加入学习群。其他活动按各自公告指引。
+- [场次匹配、费用与门槛](references/activity-matching.md)用于动态场次筛选、匹配理由、费用字段和未公开要求的处理。
 
 遵循渐进式披露，按需读取 `references/` 中已确认且可公开的知识，不在 `SKILL.md` 中硬编码动态清单。动态信息注明核对时间与有效期；过期或冲突且无法核实时标为「待确认」，不作为当前有效信息推荐。经验建议注明来源与署名，区分经验与官方规则。
 
