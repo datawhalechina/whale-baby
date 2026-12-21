@@ -1,0 +1,57 @@
+name: 安装与触发问题
+description: 装不上、装上不生效、Skill 触发不到或误触发
+labels: ["安装问题"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！先确认使用的客户端在支持范围内（DSH / WorkBuddy / 兼容 `.agents/skills/` 标准的客户端）。
+  - type: dropdown
+    id: client
+    attributes:
+      label: 客户端
+      options:
+        - DSH
+        - WorkBuddy
+        - 其他兼容客户端（请在描述中注明）
+    validations:
+      required: true
+  - type: dropdown
+    id: skill
+    attributes:
+      label: 涉及的 Skill
+      options:
+        - 总控 whale-baby
+        - 学习导航 whale-baby-learning（L01）
+        - 社区活动 whale-baby-activities（L02）
+        - 社区贡献 whale-baby-contribution（L03）
+        - 不确定 / 多个
+    validations:
+      required: true
+  - type: dropdown
+    id: issue-type
+    attributes:
+      label: 问题类型
+      options:
+        - 安装失败 / 找不到安装入口
+        - 安装成功但触发不到
+        - 该触发却没触发（答了但没走对应 Skill）
+        - 不该触发却触发（跨 Skill 抢答）
+        - 启停开关不生效
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 操作步骤与现象
+      description: 你做了什么、期望什么、实际发生什么
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 客户端与 Skill 版本
+      placeholder: 如 DSH x.x.x + 整包 v0.1.0
+    validations:
+      required: false

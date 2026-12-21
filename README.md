@@ -44,6 +44,10 @@ whale-baby/
 
 `.agents/skills/` 为 Skill 源码目录，各 Skill 物理平铺、独立组织；`templates/` 提供开发模板，不参与安装与打包；`docs/` 存放项目文档与评测资料。
 
+## 使用指南
+
+安装鲸宝、查看各 Skill 能问什么与能力边界，见 [docs/guide.md](docs/guide.md)；历次发布说明见 [CHANGELOG.md](CHANGELOG.md)。发现回答或安装问题请提 [Issue](https://github.com/datawhalechina/whale-baby/issues)。
+
 ## 开发指南
 
 | 环节       | 开发参考                                               | 内容                                                  |
@@ -111,6 +115,7 @@ whale-baby/
 
 - [ ] P02 · 界面实现与联调（首页 / 对话 / Skill 库）
 - [ ] P03 · DSH 与 WorkBuddy 安装验证
+- [ ] P04 · 发布说明与使用引导（[CHANGELOG.md](CHANGELOG.md) / [docs/guide.md](docs/guide.md) / [docs/release-checklist.md](docs/release-checklist.md)）
 - [ ] P04 · 发布说明与使用引导
 
 ## 关于 Datawhale

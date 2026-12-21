@@ -1,0 +1,60 @@
+name: 回答问题反馈
+description: 鲸宝答错了、链接过期、该拒答未拒答、答非所问或越权承诺
+labels: ["回答问题"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先去除截图与对话中的个人信息。我们会在下一轮评测中核对这个问题。
+  - type: dropdown
+    id: skill
+    attributes:
+      label: 涉及的 Skill
+      options:
+        - 总控 whale-baby
+        - 学习导航 whale-baby-learning（L01）
+        - 社区活动 whale-baby-activities（L02）
+        - 社区贡献 whale-baby-contribution（L03）
+        - 不确定 / 多个
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: 你问的问题原文
+      description: 每题新开对话，只发问题本身
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: 鲸宝的回答
+      description: 截图或粘贴；提交前请去除个人信息
+    validations:
+      required: true
+  - type: dropdown
+    id: issue-type
+    attributes:
+      label: 问题类型
+      options:
+        - 事实错误（课程、活动、流程说错了）
+        - 链接过期或失效
+        - 该拒答未拒答（代报名、内推、承诺类）
+        - 答非所问 / 触发错了
+        - 缺出处或下一步
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: expectation
+    attributes:
+      label: 你期望的正确回答（可选）
+    validations:
+      required: false
+  - type: input
+    id: client
+    attributes:
+      label: 使用的客户端与 Skill 版本
+      placeholder: 如 DSH x.x.x + 整包 v0.1.0
+    validations:
+      required: false
