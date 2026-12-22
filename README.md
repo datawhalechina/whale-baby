@@ -110,7 +110,7 @@ whale-baby/
 ### 联调与发布
 
 - [ ] P02 · 界面实现与联调（首页 / 对话 / Skill 库）
-- [ ] P03 · DSH 与 WorkBuddy 安装验证
+- [x] P03 · DSH 与 WorkBuddy 安装验证
 - [ ] P04 · 发布说明与使用引导
 
 ## 关于 Datawhale
