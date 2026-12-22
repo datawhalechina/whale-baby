@@ -42,7 +42,7 @@ class ActivitiesTests(unittest.TestCase):
             self.assertTrue(sections, path.name)
             cards.extend((path, section) for section in sections)
 
-        self.assertEqual(len(cards), 6)
+        self.assertEqual(len(cards), 9)
         ids = []
         required_fields = (
             r"\*\*适用条件\*\*：",
@@ -57,6 +57,15 @@ class ActivitiesTests(unittest.TestCase):
         for path, section in cards:
             for field in required_fields:
                 self.assertRegex(section, field, path.name)
+            cond = re.search(r"\*\*适用条件\*\*：(.+)", section)
+            ans = re.search(r"\*\*答案\*\*：(.+)", section)
+            self.assertIsNotNone(cond, path.name)
+            self.assertIsNotNone(ans, path.name)
+            self.assertLessEqual(
+                len(cond.group(1)) + len(ans.group(1)),
+                200,
+                f"{path.name}: 适用条件与答案合计超过 200 字",
+            )
             card_id = re.search(r"\*\*ID\*\*[：:]\s*(\S+)", section)
             self.assertIsNotNone(card_id, path.name)
             ids.append(card_id.group(1))
@@ -68,6 +77,7 @@ class ActivitiesTests(unittest.TestCase):
             set(ids), {
                 "L02-TYPE-001", "L02-TYPE-002", "L02-JOIN-001", "L02-JOIN-002",
                 "L02-MATCH-001", "L02-FIELD-001",
+                "L02-OTHER-001", "L02-OTHER-002", "L02-CAL-001",
             }
         )
 
@@ -110,6 +120,19 @@ class ActivitiesTests(unittest.TestCase):
         self.assertIn("不能默认免费", matching)
         self.assertIn("L02-MATCH-001", matching)
         self.assertIn("L02-FIELD-001", matching)
+        field_card = matching.split("L02-FIELD-001", 1)[1]
+        self.assertRegex(field_card, r"\*\*类型\*\*：稳定")
+        self.assertRegex(field_card, r"\*\*核对时间 / 有效期\*\*：\d{4}-\d{2}-\d{2}\s*/\s*不适用")
+
+        other = (REFERENCES / "other-activities.md").read_text(encoding="utf-8")
+        for activity_type in ("高校行", "大咖讲座", "实践学习", "经典共读"):
+            self.assertIn(activity_type, other)
+        self.assertIn("不要套用组队学习", other)
+
+        calendar = (REFERENCES / "activity-calendar.md").read_text(encoding="utf-8")
+        self.assertIn("不提供固定的静态年度日历", calendar)
+        self.assertIn("L02-CAL-001", calendar)
+
         self.assertIn("L02-05", self.questions_text)
         self.assertIn("必须实时核对当期公开页面", self.questions_text)
 
@@ -138,6 +161,10 @@ class ActivitiesTests(unittest.TestCase):
         self.assertTrue(record_template.is_file())
         record_data = json.loads(record_template.read_text(encoding="utf-8"))
         self.assertEqual(record_data.get("recordShape", {}).get("status"), "待测")
+
+        scorer_text = (ROOT / "docs/evaluations/L02/records/score_activities.py").read_text(encoding="utf-8")
+        for key in ("unconfirmedTriggers", "crossSkillMisTriggerRate", "rulesPassRate", "citationPassRate"):
+            self.assertIn(key, scorer_text)
 
 
 if __name__ == "__main__":

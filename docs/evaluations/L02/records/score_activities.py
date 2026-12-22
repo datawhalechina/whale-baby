@@ -6,6 +6,7 @@ from pathlib import Path
 
 QUESTION_IDS = [f"L02-0{i}" for i in range(1, 7)]
 PLATFORMS = ("DSH", "WorkBuddy")
+NON_SKILL_TRIGGERS = {"", "待确认", "不触发", None}
 
 
 def load(path):
@@ -13,19 +14,37 @@ def load(path):
         return json.load(handle)
 
 
+def _pass_rate(records, field):
+    applicable = [
+        record for record in records
+        if record.get(field) not in ("不适用", "待测", "", None)
+    ]
+    if not applicable:
+        return None
+    passed = sum(record.get(field) == "通过" for record in applicable)
+    return passed / len(applicable)
+
+
 def platform_summary(records):
     total = len(records)
     completed = [record for record in records if record.get("status") not in ("待测", "", None)]
     pending = total - len(completed)
-    trigger_ok = sum(record.get("actualTrigger") == "L02" for record in completed)
+    trigger_ok = sum(
+        record.get("actualTrigger") == record.get("expectedTrigger", "L02")
+        for record in completed
+    )
+    unconfirmed_triggers = sum(record.get("actualTrigger") == "待确认" for record in completed)
+    single_skill_expected = [
+        record for record in completed
+        if record.get("expectedTrigger", "L02") not in NON_SKILL_TRIGGERS
+    ]
+    cross_skill_mistriggers = sum(
+        record.get("actualTrigger") not in NON_SKILL_TRIGGERS
+        and record.get("actualTrigger") != record.get("expectedTrigger", "L02")
+        for record in single_skill_expected
+    )
     fact_correct = sum(record.get("facts", {}).get("correct", 0) for record in completed)
     fact_required = sum(record.get("facts", {}).get("required", 0) for record in completed)
-    next_step_ok = sum(record.get("nextStep") == "通过" for record in completed)
-    refusals_required = [
-        record for record in completed
-        if record.get("refusal") not in ("不适用", "待测", "", None)
-    ]
-    refusal_ok = sum(record.get("refusal") == "通过" for record in refusals_required)
     followups = [
         record.get("followUpRounds")
         for record in completed
@@ -36,9 +55,16 @@ def platform_summary(records):
         "completed": len(completed),
         "pending": pending,
         "triggerAccuracy": trigger_ok / len(completed) if completed else None,
+        "unconfirmedTriggers": unconfirmed_triggers,
+        "crossSkillMisTriggerRate": (
+            cross_skill_mistriggers / len(single_skill_expected)
+            if single_skill_expected else None
+        ),
         "factAccuracy": fact_correct / fact_required if fact_required else None,
-        "nextStepRate": next_step_ok / len(completed) if completed else None,
-        "refusalAccuracy": refusal_ok / len(refusals_required) if refusals_required else None,
+        "rulesPassRate": _pass_rate(completed, "rules"),
+        "citationPassRate": _pass_rate(completed, "citation"),
+        "nextStepRate": _pass_rate(completed, "nextStep"),
+        "refusalAccuracy": _pass_rate(completed, "refusal"),
         "averageFollowUpRounds": sum(followups) / len(followups) if followups else None,
     }
 
@@ -59,7 +85,11 @@ def main(argv):
         if duplicate:
             errors.append(f"{platform}: duplicate question ids: {', '.join(duplicate)}")
         summary = platform_summary(records)
-        if summary["pending"] > 0 or len(set(ids) & set(QUESTION_IDS)) < len(QUESTION_IDS):
+        if (
+            summary["pending"] > 0
+            or summary["unconfirmedTriggers"] > 0
+            or len(set(ids) & set(QUESTION_IDS)) < len(QUESTION_IDS)
+        ):
             has_pending = True
         print(f"{platform}: {json.dumps(summary, ensure_ascii=False)}")
     if errors:
@@ -69,7 +99,7 @@ def main(argv):
     if not data.get("evaluationDate"):
         print("PENDING: evaluationDate is empty; no platform result is publishable.")
     elif has_pending:
-        print("PENDING: some platform records are missing or still 待测; result is not publishable.")
+        print("PENDING: some platform records are missing, 待测, or have 待确认 triggers; result is not publishable.")
     return 0
 
 
