@@ -42,7 +42,7 @@ class ActivitiesTests(unittest.TestCase):
             self.assertTrue(sections, path.name)
             cards.extend((path, section) for section in sections)
 
-        self.assertEqual(len(cards), 6)
+        self.assertEqual(len(cards), 8)
         ids = []
         required_fields = (
             r"\*\*适用条件\*\*：",
@@ -68,6 +68,7 @@ class ActivitiesTests(unittest.TestCase):
             set(ids), {
                 "L02-TYPE-001", "L02-TYPE-002", "L02-JOIN-001", "L02-JOIN-002",
                 "L02-MATCH-001", "L02-FIELD-001",
+                "L02-CAMPUS-001", "L02-CAMPUS-002",
             }
         )
 
@@ -110,6 +111,9 @@ class ActivitiesTests(unittest.TestCase):
         self.assertIn("不能默认免费", matching)
         self.assertIn("L02-MATCH-001", matching)
         self.assertIn("L02-FIELD-001", matching)
+        campus = (REFERENCES / "campus-tour.md").read_text(encoding="utf-8")
+        for marker in ("AI+X 高校行", "创造节", "Workshop", "黑客松", "学习部落", "不要套用组队学习"):
+            self.assertIn(marker, campus)
         self.assertIn("L02-05", self.questions_text)
         self.assertIn("必须实时核对当期公开页面", self.questions_text)
 
